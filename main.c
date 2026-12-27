@@ -1,3 +1,4 @@
+
 #include "main.h"
 
 /**
@@ -5,7 +6,7 @@
  * @argc: Number of arguments
  * @argv: Array of arguments
  *
- * Return: Always 0
+ * Return: Last command exit status
  */
 int main(int argc, char **argv)
 {
@@ -13,17 +14,20 @@ int main(int argc, char **argv)
 	char **args;
 	size_t len = 0;
 	ssize_t nread;
+	unsigned long line_number = 0;
+	int status = 0;
 
 	(void)argc;
-	(void)argv;
 
 	while (1)
 	{
 		if (isatty(STDIN_FILENO))
+		{
 			printf("#cisfun$ ");
+			fflush(stdout);
+		}
 
 		nread = getline(&line, &len, stdin);
-
 		if (nread == -1)
 		{
 			if (isatty(STDIN_FILENO))
@@ -31,16 +35,18 @@ int main(int argc, char **argv)
 			break;
 		}
 
+		line_number++;
 		args = parse_line(line);
 		if (args != NULL)
 		{
 			if (args[0] != NULL)
-				execute_command(args);
+				status = execute_command(args, argv[0], line_number);
 
 			free(args);
 		}
 	}
 
 	free(line);
-	return (0);
+	return (status);
 }
+

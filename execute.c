@@ -1,127 +1,56 @@
+
 #include "main.h"
 
 /**
- * get_path - Finds the PATH variable in the environment
- *
- * Return: PATH value, or NULL if not found
- */
-static char *get_path(void)
-{
-	int i;
-
-	for (i = 0; environ[i] != NULL; i++)
-	{
-		if (strncmp(environ[i], "PATH=", 5) == 0)
-			return (environ[i] + 5);
-	}
-	return (NULL);
-}
-
-/**
- * build_path - Builds a full command path
- * @dir: Directory from PATH
- * @command: Command name
- *
- * Return: Allocated full path, or NULL on failure
- */
-static char *build_path(char *dir, char *command)
-{
-	char *path;
-	int size;
-
-	size = strlen(dir) + strlen(command) + 2;
-	path = malloc(size);
-	if (path == NULL)
-		return (NULL);
-
-	strcpy(path, dir);
-	strcat(path, "/");
-	strcat(path, command);
-
-	return (path);
-}
-
-/**
- * find_command - Searches for a command in PATH
- * @command: Command name
- *
- * Return: Full command path, or NULL if not found
- */
-static char *find_command(char *command)
-{
-	char *path_value, *path_copy, *dir, *full_path;
-
-	if (strchr(command, '/') != NULL)
-		return (build_path("", command) + 1);
-
-	path_value = get_path();
-	if (path_value == NULL)
-		return (NULL);
-
-	path_copy = malloc(strlen(path_value) + 1);
-	if (path_copy == NULL)
-		return (NULL);
-
-	strcpy(path_copy, path_value);
-	dir = strtok(path_copy, ":");
-
-	while (dir != NULL)
-	{
-		full_path = build_path(dir, command);
-		if (full_path == NULL)
-		{
-			free(path_copy);
-			return (NULL);
-		}
-
-		if (access(full_path, X_OK) == 0)
-		{
-			free(path_copy);
-			return (full_path);
-		}
-
-		free(full_path);
-		dir = strtok(NULL, ":");
-	}
-
-	free(path_copy);
-	return (NULL);
-}
-
-/**
  * execute_command - Executes a command in a child process
- * @args: Array containing the command and its arguments
+ * @args: Command and its arguments
+ * @name: Shell program name
+ * @line_number: Current command line number
+ *
+ * Return: Command exit status
  */
-void execute_command(char **args)
+int execute_command(char **args, char *name, unsigned long line_number)
 {
 	pid_t pid;
 	int status;
 	char *command_path;
 
-	if (args == NULL || args[0] == NULL)
-		return;
+	command_path = find_command(args[0]);
+	if (command_path == NULL)
+	{
+		fprintf(stderr, "%s: %lu: %s: not found\n",
+			name, line_number, args[0]);
+		return (127);
+	}
 
 	pid = fork();
 	if (pid == -1)
 	{
 		perror("fork");
-		return;
+		free(command_path);
+		return (1);
 	}
 
 	if (pid == 0)
 	{
-		command_path = find_command(args[0]);
-		if (command_path == NULL)
-		{
-			fprintf(stderr, "%s: command not found\n", args[0]);
-			_exit(127);
-		}
-
 		execve(command_path, args, environ);
 		perror(args[0]);
 		free(command_path);
-		_exit(127);
+		_exit(126);
 	}
-	else if (waitpid(pid, &status, 0) == -1)
+
+	free(command_path);
+	if (waitpid(pid, &status, 0) == -1)
+	{
 		perror("waitpid");
+		return (1);
+	}
+
+	if (WIFEXITED(status))
+		return (WEXITSTATUS(status));
+	if (WIFSIGNALED(status))
+		return (128 + WTERMSIG(status));
+
+	return (1);
 }
+
