@@ -1,0 +1,31 @@
+.TH SIMPLE_SHELL 1 "December 2026" "Simple Shell" "User Commands"
+.SH NAME
+simple_shell \- a simple UNIX command interpreter
+.SH SYNOPSIS
+.B ./hsh
+.br
+.B ./hsh
+< input
+.SH DESCRIPTION
+.B simple_shell
+is a simple command-line interpreter written in C.
+It reads commands from standard input and executes them.
+The shell is designed to work in both interactive and non-interactive modes.
+.SH COMPILATION
+Compile the shell using:
+.PP
+.B gcc -Wall -Werror -Wextra -pedantic -std=gnu89 *.c -o hsh
+.SH USAGE
+Run the shell in interactive mode:
+.PP
+.B ./hsh
+.PP
+Run a command in non-interactive mode:
+.PP
+.B echo "/bin/ls" | ./hsh
+.SH FEATURES
+The project aims to implement command execution, PATH resolution, and built-in commands.
+.SH RETURN VALUE
+The shell returns an exit status based on the execution of commands and its termination.
+.SH AUTHORS
+See the AUTHORS file in the project repository.
