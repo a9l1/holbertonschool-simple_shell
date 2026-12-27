@@ -4,7 +4,7 @@
 
 Simple Shell is a command-line interpreter written in C as part of the Holberton School curriculum.
 
-The project aims to recreate a simplified version of the Unix shell, allowing users to execute commands and interact with the operating system.
+The project recreates a simplified Unix shell that allows users to execute commands and interact with the operating system.
 
 ## Installation
 
@@ -31,7 +31,19 @@ Run the shell in interactive mode:
 ./hsh
 ```
 
-Run commands through the shell in non-interactive mode:
+Run a command using its full path:
+
+```bash
+/bin/ls
+```
+
+Run a command using its name:
+
+```bash
+ls
+```
+
+Run commands in non-interactive mode:
 
 ```bash
 echo "/bin/ls" | ./hsh
@@ -39,15 +51,17 @@ echo "/bin/ls" | ./hsh
 
 ## Features
 
-The project is designed to support:
+Currently implemented:
 
-- Interactive mode.
-- Non-interactive mode.
-- Command execution.
-- PATH handling.
-- Built-in commands.
-
-The implemented features will be documented as development progresses.
+- Interactive mode with a command prompt.
+- Non-interactive input support.
+- Command-line parsing into arguments.
+- Process creation using `fork()`.
+- Command execution using `execve()`.
+- Searching for commands through the `PATH` environment variable.
+- Execution using full command paths.
+- Error handling for commands that cannot be found.
+- Waiting for child processes using `waitpid()`.
 
 ## Requirements
 
@@ -57,5 +71,5 @@ The implemented features will be documented as development progresses.
 - Betty coding style
 
 ## Authors
-
-See the AUTHORS file for contributors.
+Rogaiah	Alnemari
+Abdulelah Aljubiri
