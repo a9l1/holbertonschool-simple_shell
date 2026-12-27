@@ -20,7 +20,7 @@ int main(int argc, char **argv)
 	while (1)
 	{
 		if (isatty(STDIN_FILENO))
-			printf("($) ");
+			printf("#cisfun$ ");
 
 		nread = getline(&line, &len, stdin);
 

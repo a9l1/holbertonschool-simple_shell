@@ -1,3 +1,4 @@
+```roff
 .TH SIMPLE_SHELL 1 "December 2026" "Simple Shell" "User Commands"
 .SH NAME
 simple_shell \- a simple UNIX command interpreter
@@ -24,8 +25,9 @@ Run a command in non-interactive mode:
 .PP
 .B echo "/bin/ls" | ./hsh
 .SH FEATURES
-The project aims to implement command execution, PATH resolution, and built-in commands.
+The shell supports command execution, PATH resolution, interactive mode, non-interactive mode, and error handling.
 .SH RETURN VALUE
-The shell returns an exit status based on the execution of commands and its termination.
+The shell returns 0 when it terminates normally.
 .SH AUTHORS
 See the AUTHORS file in the project repository.
+```
