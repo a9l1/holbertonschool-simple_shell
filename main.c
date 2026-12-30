@@ -2,6 +2,21 @@
 #include "main.h"
 
 /**
+ * print_env - Prints the current environment
+ *
+ * Return: Always 0
+ */
+static int print_env(void)
+{
+	int i;
+
+	for (i = 0; environ[i] != NULL; i++)
+		printf("%s\n", environ[i]);
+
+	return (0);
+}
+
+/**
  * main - Entry point of the simple shell
  * @argc: Number of arguments
  * @argv: Array of arguments
@@ -37,20 +52,24 @@ int main(int argc, char **argv)
 
 		line_number++;
 		args = parse_line(line);
-		if (args != NULL)
+		if (args == NULL)
+			continue;
+
+		if (args[0] != NULL && strcmp(args[0], "exit") == 0)
 		{
-			if (args[0] != NULL && strcmp(args[0], "exit") == 0)
-			{
-				free(args);
-				break;
-			}
-			if (args[0] != NULL)
-				status = execute_command(args, argv[0], line_number);
-
 			free(args);
+			break;
 		}
-	}
 
+		if (args[0] != NULL)
+		{
+			if (strcmp(args[0], "env") == 0)
+				status = print_env();
+			else
+				status = execute_command(args, argv[0], line_number);
+		}
+		free(args);
+	}
 	free(line);
 	return (status);
 }
