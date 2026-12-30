@@ -39,6 +39,11 @@ int main(int argc, char **argv)
 		args = parse_line(line);
 		if (args != NULL)
 		{
+			if (args[0] != NULL && strcmp(args[0], "exit") == 0)
+			{
+				free(args);
+				break;
+			}
 			if (args[0] != NULL)
 				status = execute_command(args, argv[0], line_number);
 
